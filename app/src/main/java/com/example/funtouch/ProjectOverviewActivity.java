@@ -1,0 +1,79 @@
+package com.example.funtouch;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.widget.TextView;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+
+public class ProjectOverviewActivity extends Activity {
+  SharedPreferences sharedPref;
+  public Entry e0, e1;
+  TextView tv_ov, tv_today_remainning_time;
+
+  @Override
+  protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    setContentView(R.layout.activity_project_overview);
+    tv_ov = findViewById(R.id.tv_ov);
+    tv_today_remainning_time = findViewById(R.id.tv_today_remanning_time);
+    sharedPref = getSharedPreferences("com.example.funtouch.PREFERENCE_FILE_KEY_Fun_Touch",
+        Context.MODE_PRIVATE);
+    readData();
+    updateTodayTimeline();
+  }
+
+  public void readData() {
+    Entry t0, t1;
+    t0 = new Entry();
+    t1 = new Entry();
+
+    if (sharedPref != null) {
+      DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd,HH:mm");
+      String s0 = sharedPref.getString("e0", null);
+      String s1 = sharedPref.getString("e1", null);
+      LocalDateTime dt0 = LocalDateTime.parse(s0, dtf);
+      LocalDateTime dt1 = LocalDateTime.parse(s1, dtf);
+      t0.year = dt0.getYear();
+      t0.month = dt0.getMonthValue();
+      t0.dayOfMonth = dt0.getDayOfMonth();
+      t0.hour = dt0.getHour();
+      t0.minutes = dt0.getMinute();
+      e0 = t0;
+
+      t1.year = dt1.getYear();
+      t1.month = dt1.getMonthValue();
+      t1.dayOfMonth = dt1.getDayOfMonth();
+      t1.hour = dt1.getHour();
+      t1.minutes = dt1.getMinute();
+      e1 = t1;
+
+      long daysBetween = ChronoUnit.DAYS.between(dt0, dt1);
+      long hoursBetween = ChronoUnit.HOURS.between(dt0, dt1);
+      long minutesBetween = ChronoUnit.MINUTES.between(dt0, dt1);
+      String diff = daysBetween + "D" + (hoursBetween % 24) + "H" + (minutesBetween % 60) + "M";
+      tv_ov.append("\t • " + diff);
+    }
+  }
+
+  public void updateTodayTimeline() {
+   String s0="2026-12-13,10:00";
+   String s1="2026-12-13,22:00";//daily 10PM
+    String updatedTime = null;
+    DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd,HH:mm");
+    LocalDateTime dt0 = LocalDateTime.parse(s0, dtf);
+    LocalDateTime dt1 = LocalDateTime.parse(s1, dtf);
+    long hour;
+    long minutes;
+    long seconds;
+    LocalDateTime current=LocalDateTime.now();
+    hour=ChronoUnit.HOURS.between(current,dt1);
+    minutes=ChronoUnit.MINUTES.between(current,dt1);
+    seconds=ChronoUnit.SECONDS.between(current,dt1);
+    updatedTime=hour+"H"+(minutes%60)+"M"+(seconds%60)+"s";
+    tv_today_remainning_time.append(updatedTime);
+  }
+}
