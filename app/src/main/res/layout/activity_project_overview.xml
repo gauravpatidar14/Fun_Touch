@@ -14,7 +14,7 @@
         android:background="#bbccff"
         android:text="@string/app_today_task"
         android:textSize="21sp" />
-    
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -22,6 +22,22 @@
         android:id="@+id/tv_today_remanning_time"
         android:fontFamily="serif"
         android:textSize="16sp"
-        android:textColor="#e34a27"
-                />
+        android:textColor="#e34a27" />
+
+    <Button
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Group Json Files"
+        android:textAllCaps="false"
+        android:paddingLeft="12dp"
+        android:paddingTop="8dp"        
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:minHeight="0dp"        
+        android:paddingBottom="8dp"
+        android:paddingRight="12dp"
+        android:textColor="#ffffff"
+        android:background="@drawable/rounded_button_bg"
+        android:id="@+id/bt_group_json" />
+
 </LinearLayout>

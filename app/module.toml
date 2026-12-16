@@ -43,6 +43,9 @@ scope = "TEST_IMPLEMENTATION"
 java = ["src/test/java", "src/test/kotlin"]
 resources = ["src/test/resources"]
 
+[dependencies]
+implementation = ["com.google.code.gson:gson:2.15.0", "androidx.recyclerview:recyclerview:1.4.0"]
+
 [android]
 namespace = "com.example.funtouch"
 compileSdk = 36
