@@ -3,15 +3,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="start">
+    android:padding="12dp"
+    android:gravity="start|center_horizontal">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:id="@+id/tv_ov"
         android:textStyle="bold"
+        android:layout_gravity="center_horizontal"
         android:fontFamily="serif"
-        android:background="#bbccff"
+        android:background="#bbbbbb"
         android:text="@string/app_today_task"
         android:textSize="21sp" />
 
@@ -21,6 +23,8 @@
         android:text="Remaining Today's Time : "
         android:id="@+id/tv_today_remanning_time"
         android:fontFamily="serif"
+        android:layout_marginTop="8dp"
+        android:layout_gravity="center_horizontal"
         android:textSize="16sp"
         android:textColor="#e34a27" />
 
@@ -35,6 +39,8 @@
         android:insetBottom="0dp"
         android:minHeight="0dp"        
         android:paddingBottom="8dp"
+        android:layout_marginTop="24dp"
+        android:layout_gravity="center_horizontal"
         android:paddingRight="12dp"
         android:textColor="#ffffff"
         android:background="@drawable/rounded_button_bg"

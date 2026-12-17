@@ -78,8 +78,8 @@ public class ProjectOverviewActivity extends Activity {
   }
 
   public void updateTodayTimeline() {
-    String s0 = "2026-12-16,10:00";// daily 10AM
-    String s1 = "2026-12-16,22:00";// daily 10PM
+    String s0 = "2026-12-17,10:00";// daily 10AM
+    String s1 = "2026-12-17,22:00";// daily 10PM
     String updatedTime = null;
     DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd,HH:mm");
     LocalDateTime dt0 = LocalDateTime.parse(s0, dtf);
