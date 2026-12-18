@@ -1,23 +1,27 @@
 package com.example.funtouch;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
-public class ProjectOverviewActivity extends Activity {
-  SharedPreferences sharedPref;
+public class ProjectOverviewActivity extends AppCompatActivity {
+  SharedPreferences sharedPref, sharedPref2;
   public Entry e0, e1;
   Button bt_group_json;
   TextView tv_ov, tv_today_remainning_time;
+  static boolean isFirstTime = true;
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
@@ -25,18 +29,23 @@ public class ProjectOverviewActivity extends Activity {
     setContentView(R.layout.activity_project_overview);
     tv_ov = findViewById(R.id.tv_ov);
     tv_today_remainning_time = findViewById(R.id.tv_today_remanning_time);
-    bt_group_json=findViewById(R.id.bt_group_json);
-    bt_group_json.setOnClickListener(new OnClickListener(){
+    bt_group_json = findViewById(R.id.bt_group_json);
+
+    sharedPref2 = getSharedPreferences("com.example.funtouch.PREFERENCE_FILE_KEY_Fun_Touch",
+        Context.MODE_PRIVATE);
+    bt_group_json.setOnClickListener(new OnClickListener() {
+
       @Override
       public void onClick(View v) {
-         startActivity(new Intent(getBaseContext(),GroupJsonFilesActivity.class));
+        startActivity(new Intent(getBaseContext(), GroupJsonFilesActivity.class));
       }
     });
-    
+
     sharedPref = getSharedPreferences("com.example.funtouch.PREFERENCE_FILE_KEY_Fun_Touch",
         Context.MODE_PRIVATE);
     readData();
     updateTodayTimeline();
+
   }
 
   public void readData() {
@@ -78,8 +87,8 @@ public class ProjectOverviewActivity extends Activity {
   }
 
   public void updateTodayTimeline() {
-    String s0 = "2026-12-17,10:00";// daily 10AM
-    String s1 = "2026-12-17,22:00";// daily 10PM
+    String s0 = "2026-12-18,10:00";// daily 10AM
+    String s1 = "2026-12-18,22:00";// daily 10PM
     String updatedTime = null;
     DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd,HH:mm");
     LocalDateTime dt0 = LocalDateTime.parse(s0, dtf);
@@ -93,5 +102,38 @@ public class ProjectOverviewActivity extends Activity {
     seconds = ChronoUnit.SECONDS.between(current, dt1);
     updatedTime = hour + "H" + (minutes % 60) + "M" + (seconds % 60) + "s";
     tv_today_remainning_time.append(updatedTime);
+  }
+
+  @Override
+  public boolean onCreateOptionsMenu(Menu menu) {
+    getMenuInflater().inflate(R.menu.menu_main, menu);
+    return true;
+  }
+
+  @Override
+  public boolean onOptionsItemSelected(MenuItem item) {
+    if (item.getItemId() == R.id.action_settings) {
+      Intent intent = new Intent(this, SettingsActivity.class);
+      startActivity(intent);
+      return true;
+    }
+    return false;
+  }
+
+  public void saveFlagData(boolean flag) {
+    SharedPreferences activityPref = getPreferences(Context.MODE_PRIVATE);
+    SharedPreferences.Editor editor = sharedPref2.edit();
+    editor.putBoolean("2d_flag", true);
+    editor.apply();
+    Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+  }
+
+  public boolean readFlagData() {
+    boolean flag = true;
+    if (sharedPref2 != null) {
+      flag = sharedPref2.getBoolean("2d_flag", true);
+      return flag;
+    }
+    return flag;
   }
 }

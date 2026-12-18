@@ -44,7 +44,7 @@ java = ["src/test/java", "src/test/kotlin"]
 resources = ["src/test/resources"]
 
 [dependencies]
-implementation = ["com.google.code.gson:gson:2.15.0", "androidx.recyclerview:recyclerview:1.4.0"]
+implementation = ["com.google.code.gson:gson:2.15.0", "androidx.recyclerview:recyclerview:1.4.0", "com.google.android.material:material:1.14.0"]
 
 [android]
 namespace = "com.example.funtouch"

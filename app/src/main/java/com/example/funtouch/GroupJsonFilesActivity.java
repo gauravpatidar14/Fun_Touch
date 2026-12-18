@@ -16,48 +16,98 @@ import com.google.gson.reflect.TypeToken;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.lang.reflect.Array;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class GroupJsonFilesActivity extends Activity {
   TextView tv_group_json;
   ArrayList<String> dec15List = new ArrayList<>();
   ArrayList<String> dec16List = new ArrayList<>();
   ArrayList<String> dec17List = new ArrayList<>();
+  ArrayList<String> dec18List = new ArrayList<>();
   List<ListItem> groupedDec15List = new ArrayList<ListItem>();
+  List<ListItem> groupedOnly2DaysList = new ArrayList<ListItem>();
   LinkedHashMap<String, ArrayList<String>> daysMap;
   RecyclerView rec;
   DailyPlanAdapter adp;
+  LinearLayoutManager layoutManager;
   int count = 0;
   boolean firstTime = true;
+  boolean isLast2Days = true;
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.layout_group_jsons_file_activity);
     rec = findViewById(R.id.rec);
-    rec.setLayoutManager(new LinearLayoutManager(this));
+    layoutManager = new LinearLayoutManager(this);
+    layoutManager.setStackFromEnd(true);
+    rec.setLayoutManager(layoutManager);
+
     String rootPath = Environment.getExternalStorageDirectory().toString() + "/Plan_Data/";
     String s = readLocalStorageJsonFile(new File(rootPath + "dec15.json"));
     String ss = readLocalStorageJsonFile(new File(rootPath + "dec16.json"));
-    String ss3 = readLocalStorageJsonFile(new File(rootPath + "plan2.json"));
+    String ss3 = readLocalStorageJsonFile(new File(rootPath + "dec17.json"));
+    String ss4 = readLocalStorageJsonFile(new File(rootPath + "plan2.json"));
     Gson gson = new Gson();
     Type listType = new TypeToken<ArrayList<String>>() {
     }.getType();
     dec15List = gson.fromJson(s, listType);
     dec16List = gson.fromJson(ss, listType);
-    dec17List = gson.fromJson(ss3, listType); // String printList = groupJsonFiles();
-    // tv_group_json.setText(printList);
-    // printAllData();     
+    dec17List = gson.fromJson(ss3, listType);
+    dec18List=gson.fromJson(ss4,listType);
     daysMap = new LinkedHashMap<>();
-    addDays();
-    adp = new DailyPlanAdapter(this, groupedDec15List);
+    addDays();//real list
+    showOnly2DaysItems();//last 2days list
+    
+  
+boolean isLast2DaysMode = AppSettings.getInstance(this).is2DaysMode();
+if (isLast2DaysMode) {
+    adp = new DailyPlanAdapter(this, groupedOnly2DaysList);    
+  }
+      else
+      adp = new DailyPlanAdapter(this, groupedDec15List); // adp.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     rec.setAdapter(adp);
+    scrollToLast();
     Toast.makeText(getBaseContext(), "count:" + count, Toast.LENGTH_SHORT).show();
+  }
+
+  public void scrollToLast() {
+    int lastIndex = adp.getItemCount() - 1;
+    if (lastIndex >= 0) {
+      rec.post(() -> {
+        rec.scrollToPosition(lastIndex);
+      });
+    }
+  }
+
+  public void showOnly2DaysItems() {
+    List<String> lastTwoKeys = daysMap.keySet().stream().skip(Math.max(0, daysMap.size() - 2))
+        .collect(Collectors.toList());
+
+    for (String key : lastTwoKeys) {
+      add2DaySection(key, daysMap.get(key));
+    }
+
+  }
+
+  public void add2DaySection(String title, ArrayList<String> list) {
+    groupedOnly2DaysList.add(new HeaderModel(title));
+    for (String item : list) {
+      int ind = item.indexOf('•');
+      if (ind != -1) {
+        String a = item.substring(0, ind);
+        String b = item.substring(ind + 1, item.length());
+        groupedOnly2DaysList.add(new DailyItem(a, b));
+      }
+    }
+
   }
 
   public String readLocalStorageJsonFile(File f) {
@@ -84,21 +134,19 @@ public class GroupJsonFilesActivity extends Activity {
   }
 
   public void addDays() {
-
     daysMap.put("Dec 15", dec15List);
     daysMap.put("Dec 16", dec16List);
     daysMap.put("Dec 17", dec17List);
-
+    daysMap.put("Dec 18", dec18List);
     for (Map.Entry<String, ArrayList<String>> entry : daysMap.entrySet()) {
       addDaySection(entry.getKey(), entry.getValue());
     }
+
   }
 
   public void addDaySection(String title, ArrayList<String> list) {
     groupedDec15List.add(new HeaderModel(title));
-
     for (String item : list) {
-
       int ind = item.indexOf('•');
       if (ind != -1) {
         count++;
@@ -107,6 +155,7 @@ public class GroupJsonFilesActivity extends Activity {
         groupedDec15List.add(new DailyItem(a, b));
       }
     }
+
   }
 
   public String groupJsonFiles() {

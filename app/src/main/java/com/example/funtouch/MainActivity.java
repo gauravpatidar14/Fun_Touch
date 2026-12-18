@@ -2,8 +2,11 @@ package com.example.funtouch;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.CalendarView;
@@ -50,7 +53,7 @@ public class MainActivity extends Activity {
       @Override
       public void onClick(View v) {
         // saveData(s1);
-       // readData();
+        // readData();
       }
     });
     timePicker.setOnTimeChangedListener(new OnTimeChangedListener() {
@@ -65,6 +68,22 @@ public class MainActivity extends Activity {
 
   }
 
+  @Override
+  public boolean onCreateOptionsMenu(Menu menu) {
+    getMenuInflater().inflate(R.menu.menu_main, menu);
+    return true;
+  }
+
+  @Override
+  public boolean onOptionsItemSelected(MenuItem item) {
+    if (item.getItemId() == R.id.action_settings) {
+      Intent intent = new Intent(this, SettingsActivity.class);
+      startActivity(intent);
+      return true;
+    }
+    return false;
+  }
+
   public void saveData(String s) {
     SharedPreferences activityPref = getPreferences(Context.MODE_PRIVATE);
     SharedPreferences.Editor editor = sharedPref.edit();
@@ -73,5 +92,4 @@ public class MainActivity extends Activity {
     Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
   }
 
-  
 }
